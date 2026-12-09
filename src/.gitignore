@@ -105,3 +105,33 @@ docs/_build/
 # Backup files
 *~
 *.swp
+*.swo
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+.direnv/
+
+# AI assistants: local settings, caches and chat history. Shared instruction
+# files (CLAUDE.md, AGENTS.md, .github/copilot-instructions.md) stay tracked.
+/.claude/
+CLAUDE.local.md
+/.mcp.json
+.cursor/
+.windsurf/
+.codeium/
+.continue/
+.gemini/
+.codex/
+.serena/
+.aider*
+
+# Editors and tools (beyond .idea, .vs, .settings and .project above)
+.history/
+.fleet/
+.zed/
+*.sublime-workspace
+.mypy_cache/
+.hypothesis/
+node_modules/
