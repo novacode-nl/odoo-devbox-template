@@ -88,6 +88,28 @@
         "panel": "dedicated"
       },
       "problemMatcher": []
+    },
+    {
+      "label": "Semgrep: addons repositories",
+      "type": "shell",
+      "command": "devbox run semgrep",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Semgrep: current file",
+      "type": "shell",
+      "command": "devbox run bash scripts/semgrep.sh \"${file}\"",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
     }
   ]
 }

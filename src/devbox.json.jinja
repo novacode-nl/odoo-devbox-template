@@ -54,7 +54,8 @@
       "update-subtrees": "bash scripts/update-addon-repos.sh subtrees",
       "update-submodules": "bash scripts/update-addon-repos.sh submodules",
       "start-odoo": ". .venv/bin/activate && python ./odoo/odoo-bin -c odoo.conf --dev xml,qweb,werkzeug",
-      "test-odoo": ". .venv/bin/activate && python ./odoo/odoo-bin -c odoo.conf -d test --test-enable --stop-after-init"
+      "test-odoo": ". .venv/bin/activate && python ./odoo/odoo-bin -c odoo.conf -d test --test-enable --stop-after-init",
+      "semgrep": "bash scripts/semgrep.sh"
     }
   }
 }

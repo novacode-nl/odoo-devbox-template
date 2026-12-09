@@ -180,6 +180,8 @@ Available via **Terminal → Run Task…** ([.vscode/tasks.json](.vscode/tasks.j
 | `Odoo LS: regenerate odools.toml` | <ul><li>Runs `devbox run odools`: regenerates [**`odools.toml`** ↓](#odoo-language-server-odoolstoml) from `odoo.conf`'s `addons_path`.</li><li>Use after editing `addons_path`.</li></ul> |
 | `Start Services` | <ul><li>Runs `devbox services up` (process-compose).</li><li>Auto-runs on folder open after setup.</li></ul> |
 | `Stop Services` | Runs `devbox services stop`. |
+| `Semgrep: addons repositories` | Runs `devbox run semgrep`: scans every addons repository that ships its own Semgrep rules, see [**Semgrep** ↓](#semgrep-security-scan). |
+| `Semgrep: current file` | Scans only the file open in the editor, with the rules of its repository. |
 
 Both `Devbox Setup` tasks are also reachable from the CLI as `devbox run setup-once` and `devbox run setup-force`.
 
@@ -193,6 +195,18 @@ It reads its config from `odools.toml` in the workspace root. [scripts/write-odo
 - A hand-written `odools.toml` (one without the generated header) is left alone. Delete it to switch back to the generated one.
 - After (re)generating, reload the window. `main.code-workspace` selects the profile (named after the project) by itself; if the Odoo status bar item still asks, pick that one.
 - When the extension asks to set the Python language server to `None` for this workspace, accept, so that Pylance and the Odoo LS don't both answer.
+
+### Semgrep (security scan)
+
+[scripts/semgrep.sh](scripts/semgrep.sh) scans addons repositories for security issues with [Semgrep](https://semgrep.dev), the same way their CI does. The devbox has no rules of its own: a repository opts in by shipping `.semgrep/run.sh` (the scan: rule sets, ignores, what fails) and `.semgrep/VERSION` (the Semgrep version). Repositories without them are skipped.
+
+| Command | Scans |
+| --- | --- |
+| `devbox run semgrep` | Every repository in `addons/` and `external-addons/` that opts in. |
+| `devbox run bash scripts/semgrep.sh <path> ...` | Only these paths (a module, a file), with the rules of their repository. |
+
+- Semgrep gets a virtualenv of its own, `.venv-semgrep` (git-ignored), at the repository's `.semgrep/VERSION`: created on first use, updated when that version changes. It stays out of `.venv`, where its pinned libraries could change Odoo's.
+- What fails the scan, and how to mark a reviewed exception, is up to the repository's `run.sh` and rules.
 
 ## Usage — CLI (devbox shell)
 

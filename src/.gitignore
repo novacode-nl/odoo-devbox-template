@@ -22,6 +22,8 @@ devbox.local.json
 __pycache__/
 *.py[cod]
 /.venv
+# Semgrep's own virtualenv (scripts/semgrep.sh)
+/.venv-semgrep
 /.pytest_cache
 /.ruff_cache
 
