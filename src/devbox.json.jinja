@@ -40,6 +40,7 @@
       "export PYTHONPATH=$PWD/odoo:$PYTHONPATH",
       "bash scripts/write-process-compose-pg.sh",
       "bash scripts/write-odools-toml.sh >/dev/null",
+      "bash scripts/pre-commit-hooks.sh --quiet || true",
       "bash scripts/welcome.sh",
       "alias ls='ls --color=auto'"
     ],
@@ -55,7 +56,9 @@
       "update-submodules": "bash scripts/update-addon-repos.sh submodules",
       "start-odoo": ". .venv/bin/activate && python ./odoo/odoo-bin -c odoo.conf --dev xml,qweb,werkzeug",
       "test-odoo": ". .venv/bin/activate && python ./odoo/odoo-bin -c odoo.conf -d test --test-enable --stop-after-init",
-      "semgrep": "bash scripts/semgrep.sh"
+      "semgrep": "bash scripts/semgrep.sh",
+      "pre-commit-hooks": "bash scripts/pre-commit-hooks.sh",
+      "clean-ignored": "bash scripts/clean-ignored.sh"
     }
   }
 }

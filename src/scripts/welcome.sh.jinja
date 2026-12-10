@@ -3,18 +3,30 @@
 
 bold=$'\033[1;32m'
 cyan=$'\033[1;36m'
+dim=$'\033[2m'
 reset=$'\033[0m'
 
 cat <<EOF
 
 ${cyan}{{ project_name }} (Odoo {{ odoo_version }})${reset}
-  ${bold}devbox run setup${reset}         First-time setup (venv, pip deps, PostgreSQL)
-  ${bold}devbox services start${reset}    Start PostgreSQL in the background
-  ${bold}devbox services stop${reset}     Stop PostgreSQL
-  ${bold}devbox run start-odoo${reset}    Start Odoo (port ${ODOO_HTTP_PORT:-8069})
-  ${bold}devbox run test-odoo${reset}     Run Odoo tests
-  ${bold}devbox run collect-deps${reset}  Gather project (addons) deps into the top-level requirements.txt (commented overview)
-  ${bold}devbox run update-deps${reset}   Reinstall Odoo (core) deps + project (addons) deps from requirements.txt
-See README.md for details.
+${dim}Setup and services${reset}
+  ${bold}devbox run setup${reset}               First-time setup (venv, pip deps, PostgreSQL)
+  ${bold}devbox services start${reset}          Start PostgreSQL in the background
+  ${bold}devbox services stop${reset}           Stop PostgreSQL
+${dim}Odoo${reset}
+  ${bold}devbox run start-odoo${reset}          Start Odoo (port ${ODOO_HTTP_PORT:-8069})
+  ${bold}devbox run test-odoo${reset}           Run Odoo tests
+  ${bold}devbox run odools${reset}              Regenerate odools.toml after changing addons_path
+${dim}Dependencies and addon repositories${reset}
+  ${bold}devbox run collect-deps${reset}        Gather project (addons) deps into the top-level requirements.txt (commented overview)
+  ${bold}devbox run update-deps${reset}         Reinstall Odoo (core) deps + project (addons) deps from requirements.txt
+  ${bold}devbox run update-addon-repos${reset}  Update the subtrees and submodules listed in addons.json
+${dim}Checks and housekeeping${reset}
+  ${bold}devbox run semgrep${reset}             Security scan of the addons repositories that ship .semgrep/
+  ${bold}devbox run pre-commit-hooks${reset}    Install the pre-commit hooks of the addons repositories
+  ${bold}devbox run clean-ignored${reset}       List the git-ignored files (__pycache__, .DS_Store, ...) inside the addons repositories,
+                                 without deleting; delete them with: devbox run bash scripts/clean-ignored.sh --force
+                                 (never touches .venv, odoo.conf, odoo-data or folders that aren't a git repository)
+See README.md for details, and Terminal > Run Task... in VS Code.
 
 EOF

@@ -110,6 +110,48 @@
         "clear": true
       },
       "problemMatcher": []
+    },
+    {
+      "label": "pre-commit: install hooks",
+      "type": "shell",
+      "command": "devbox run pre-commit-hooks",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Clean ignored files: preview",
+      "type": "shell",
+      "command": "devbox run clean-ignored",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Clean ignored files: delete",
+      "type": "shell",
+      "command": "if [ \"${input:confirmCleanIgnored}\" = yes ]; then devbox run bash scripts/clean-ignored.sh --force; else echo 'Cancelled: nothing deleted.'; fi",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "confirmCleanIgnored",
+      "type": "pickString",
+      "description": "Delete every file git ignores in the addons repositories? Run \"Clean ignored files: preview\" first to see what goes.",
+      "options": ["no", "yes"],
+      "default": "no"
     }
   ]
 }

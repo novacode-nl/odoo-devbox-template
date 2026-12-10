@@ -182,6 +182,9 @@ Available via **Terminal → Run Task…** ([.vscode/tasks.json](.vscode/tasks.j
 | `Stop Services` | Runs `devbox services stop`. |
 | `Semgrep: addons repositories` | Runs `devbox run semgrep`: scans every addons repository that ships its own Semgrep rules, see [**Semgrep** ↓](#semgrep-security-scan). |
 | `Semgrep: current file` | Scans only the file open in the editor, with the rules of its repository. |
+| `pre-commit: install hooks` | Runs `devbox run pre-commit-hooks`: installs or repairs the git hooks of the addons repositories, see [**pre-commit** ↓](#pre-commit-hooks). |
+| `Clean ignored files: preview` | Runs `devbox run clean-ignored`: lists the git-ignored files in the addons repositories, see [**Clean ignored files** ↓](#clean-ignored-files). |
+| `Clean ignored files: delete` | Asks for confirmation, then deletes what the preview lists. |
 
 Both `Devbox Setup` tasks are also reachable from the CLI as `devbox run setup-once` and `devbox run setup-force`.
 
@@ -189,7 +192,7 @@ Both `Devbox Setup` tasks are also reachable from the CLI as `devbox run setup-o
 
 The official **[Odoo](https://marketplace.visualstudio.com/items?itemName=Odoo.odoo)** extension resolves Odoo models: go to definition and find references work through `_inherit`, `env['model']`, `mapped('field')` and field names in strings, which Pylance can't follow.
 
-It reads its config from `odools.toml` in the workspace root. [scripts/write-odools-toml.sh](scripts/write-odools-toml.sh) generates that file from `odoo.conf`'s `addons_path` (Odoo's own addons are found via `odoo_path`) and uses `.venv/bin/python`. It runs as the last step of `devbox run setup` and on every `devbox shell`, so it follows `addons_path`; whether the Odoo extension is installed or not, it only writes this small file. To regenerate it at once after editing `addons_path`, without a new shell, use the `Odoo LS: regenerate odools.toml` task or `devbox run odools`.
+It reads its config from `odools.toml` in the workspace root. [scripts/write-odools-toml.sh](scripts/write-odools-toml.sh) generates that file from `odoo.conf`'s `addons_path` (Odoo's own addons are found via `odoo_path`) and uses `.venv/bin/python`. It runs as a step of `devbox run setup` and on every `devbox shell`, so it follows `addons_path`; whether the Odoo extension is installed or not, it only writes this small file. To regenerate it at once after editing `addons_path`, without a new shell, use the `Odoo LS: regenerate odools.toml` task or `devbox run odools`.
 
 - The file contains absolute, machine-specific paths and is git-ignored.
 - A hand-written `odools.toml` (one without the generated header) is left alone. Delete it to switch back to the generated one.
@@ -207,6 +210,32 @@ It reads its config from `odools.toml` in the workspace root. [scripts/write-odo
 
 - Semgrep gets a virtualenv of its own, `.venv-semgrep` (git-ignored), at the repository's `.semgrep/VERSION`: created on first use, updated when that version changes. It stays out of `.venv`, where its pinned libraries could change Odoo's.
 - What fails the scan, and how to mark a reviewed exception, is up to the repository's `run.sh` and rules.
+
+### pre-commit (hooks)
+
+[scripts/pre-commit-hooks.sh](scripts/pre-commit-hooks.sh) installs the [pre-commit](https://pre-commit.com) git hook of every repository in `addons/` and `external-addons/` that ships a `.pre-commit-config.yaml` (a clone or a submodule; a subtree's config belongs to the repository around it). The devbox has no hooks of its own: the repository's config says what runs on a commit.
+
+It runs as a step of `devbox run setup` and on every `devbox shell`, so a new clone gets its hook without a step of yours. By hand: the `pre-commit: install hooks` task or `devbox run pre-commit-hooks`.
+
+- A hook is installed when it is missing, and reinstalled when the interpreter it was written for is gone (a removed virtualenv, a renamed or moved workspace). On a working hook it does nothing.
+- A hook that pre-commit didn't write, or a repository with `core.hooksPath` set, is left alone.
+- pre-commit gets a virtualenv of its own, `.venv-pre-commit` (git-ignored), created when a hook is first installed. Its version is pinned in the script; changing the pin reinstalls it.
+- The hooks' own environments are installed by pre-commit at the first commit (network needed then).
+
+### Clean ignored files
+
+[scripts/clean-ignored.sh](scripts/clean-ignored.sh) removes the files git ignores from the addons repositories (`__pycache__`, `.DS_Store`, build output, ...), with `git clean -dX`: only what a `.gitignore` (or your global git ignore) ignores, never untracked work that isn't ignored.
+
+| Command | Does |
+| --- | --- |
+| `devbox run clean-ignored` | Preview: lists what would go, in every repository in `addons/` and `external-addons/`. |
+| `devbox run bash scripts/clean-ignored.sh --force` | Deletes what the preview lists. |
+| `devbox run bash scripts/clean-ignored.sh [--force] <folder> ...` | Only these folders. |
+
+- It only cleans inside an addon folder, and only one of these: a clone or a submodule (the whole repository, with that repository's own ignore rules), or a subtree in `addons/` (only within its own folder).
+- It never cleans the workspace itself: `.venv`, `odoo.conf`, `odoo-data`, `external-addons/` and the rest stay. That's why it doesn't simply run `git clean -X` in the workspace root, where those are ignored and would be deleted.
+- A folder that is neither, such as a module copied by hand into `external-addons/` without git, is skipped with a message: git would otherwise apply the workspace's rules, which ignore `external-addons/` as a whole, and delete the copy.
+- Read the preview before deleting: an ignore rule can cover more than you expect (a global `*.pot` rule, for instance, also matches translation templates).
 
 ## Usage — CLI (devbox shell)
 

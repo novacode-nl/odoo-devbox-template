@@ -24,6 +24,8 @@ __pycache__/
 /.venv
 # Semgrep's own virtualenv (scripts/semgrep.sh)
 /.venv-semgrep
+# pre-commit's own virtualenv (scripts/pre-commit-hooks.sh)
+/.venv-pre-commit
 /.pytest_cache
 /.ruff_cache
 
