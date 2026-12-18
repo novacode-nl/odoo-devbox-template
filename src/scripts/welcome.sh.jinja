@@ -3,12 +3,17 @@
 
 bold=$'\033[1;32m'
 cyan=$'\033[1;36m'
+yellow=$'\033[1;33m'
 dim=$'\033[2m'
 reset=$'\033[0m'
 
 cat <<EOF
 
 ${cyan}{{ project_name }} (Odoo {{ odoo_version }})${reset}
+
+${yellow}Update from the template:  copier update --skip-answered${reset}
+  (keeps your stored answers, asks only new questions; then review and commit the result)
+
 ${dim}Setup and services${reset}
   ${bold}devbox run setup${reset}               First-time setup (venv, pip deps, PostgreSQL)
   ${bold}devbox services start${reset}          Start PostgreSQL in the background
@@ -29,7 +34,8 @@ ${dim}Packaging${reset}
                                  then writes dist/[<label>-]<module>-<version>-<yyyymmdd-hhmm>.zip
                                  Without prompts: devbox run bash scripts/package-modules.sh <repository> \\
                                    --modules <module>,<module> --label "<label>"   (and --ref <tag>; --help)
-                                 Only committed files go in: no __pycache__, .DS_Store or uncommitted work.
+                                 Uses git archive, so only committed files go in: no __pycache__, .DS_Store
+                                 or uncommitted work.
                                  To keep a committed file out of the package, add a line "<file> export-ignore"
                                  to a .gitattributes file in the module's folder.
 See README.md for details, and Terminal > Run Task... in VS Code.

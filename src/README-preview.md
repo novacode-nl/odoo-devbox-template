@@ -8,7 +8,7 @@ This is a [**Devbox**](https://www.jetify.com/devbox) project for [**Odoo 19.0**
 
 **Scaffolded with the [odoo-devbox-template](https://github.com/novacode-nl/odoo-devbox-template) ([Copier](https://copier.readthedocs.io/)):**
 
-- Run `copier update` to pull in template improvements.
+- Run `copier update --skip-answered` to pull in template improvements: it keeps your answers in `.copier-answers.yml` and asks only questions a new template version added. Plain `copier update` asks every question again, with your answer as the default.
 
 **What this provides:**
 

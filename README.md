@@ -47,11 +47,13 @@ When this template gains improvements, pull them into an existing project:
 
 ```bash
 cd path/to/my-odoo-project
-copier update
+copier update --skip-answered
 ```
 
-This replays your recorded answers (stored in `.copier-answers.yml`) and
-merges template changes, prompting only on conflicts.
+This keeps your recorded answers (stored in `.copier-answers.yml`), asks only
+questions a newer template version added, and merges template changes; review
+the result and commit it. Plain `copier update` asks every question again,
+with your recorded answer as the default.
 
 ## Copier questions
 
