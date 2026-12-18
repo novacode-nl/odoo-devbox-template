@@ -123,20 +123,21 @@
       "problemMatcher": []
     },
     {
-      "label": "Clean ignored files: preview",
+      "label": "Package modules",
       "type": "shell",
-      "command": "devbox run clean-ignored",
+      "command": "devbox run package",
       "presentation": {
         "reveal": "always",
+        "focus": true,
         "panel": "dedicated",
         "clear": true
       },
       "problemMatcher": []
     },
     {
-      "label": "Clean ignored files: delete",
+      "label": "Package module: current file",
       "type": "shell",
-      "command": "if [ \"${input:confirmCleanIgnored}\" = yes ]; then devbox run bash scripts/clean-ignored.sh --force; else echo 'Cancelled: nothing deleted.'; fi",
+      "command": "devbox run bash scripts/package-modules.sh \"${file}\" --label \"${input:packageLabel}\"",
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
@@ -147,11 +148,9 @@
   ],
   "inputs": [
     {
-      "id": "confirmCleanIgnored",
-      "type": "pickString",
-      "description": "Delete every file git ignores in the addons repositories? Run \"Clean ignored files: preview\" first to see what goes.",
-      "options": ["no", "yes"],
-      "default": "no"
+      "id": "packageLabel",
+      "type": "promptString",
+      "description": "Label in front of the zip's name, e.g. a client or project (optional)"
     }
   ]
 }

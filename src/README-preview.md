@@ -183,8 +183,8 @@ Available via **Terminal → Run Task…** ([.vscode/tasks.json](.vscode/tasks.j
 | `Semgrep: addons repositories` | Runs `devbox run semgrep`: scans every addons repository that ships its own Semgrep rules, see [**Semgrep** ↓](#semgrep-security-scan). |
 | `Semgrep: current file` | Scans only the file open in the editor, with the rules of its repository. |
 | `pre-commit: install hooks` | Runs `devbox run pre-commit-hooks`: installs or repairs the git hooks of the addons repositories, see [**pre-commit** ↓](#pre-commit-hooks). |
-| `Clean ignored files: preview` | Runs `devbox run clean-ignored`: lists the git-ignored files in the addons repositories, see [**Clean ignored files** ↓](#clean-ignored-files). |
-| `Clean ignored files: delete` | Asks for confirmation, then deletes what the preview lists. |
+| `Package modules` | Runs `devbox run package`, which asks for the repository (from a list), its modules and a label, then makes one zip in `dist/`, see [**Package modules** ↓](#package-modules). |
+| `Package module: current file` | Asks for a label, then packages the module of the file open in the editor. |
 
 Both `Devbox Setup` tasks are also reachable from the CLI as `devbox run setup-once` and `devbox run setup-force`.
 
@@ -222,20 +222,27 @@ It runs as a step of `devbox run setup` and on every `devbox shell`, so a new cl
 - pre-commit gets a virtualenv of its own, `.venv-pre-commit` (git-ignored), created when a hook is first installed. Its version is pinned in the script; changing the pin reinstalls it.
 - The hooks' own environments are installed by pre-commit at the first commit (network needed then).
 
-### Clean ignored files
+### Package modules
 
-[scripts/clean-ignored.sh](scripts/clean-ignored.sh) removes the files git ignores from the addons repositories (`__pycache__`, `.DS_Store`, build output, ...), with `git clean -dX`: only what a `.gitignore` (or your global git ignore) ignores, never untracked work that isn't ignored.
+[scripts/package-modules.sh](scripts/package-modules.sh) zips Odoo modules to deliver, in one file, with `git archive`: only what is committed goes in. Ignored files (`__pycache__`, `.DS_Store`, `.claude/`, ...) and untracked or uncommitted work can't, so the working copy needs no cleaning first, and every package is a commit you can find again.
 
-| Command | Does |
+| Command | Packages |
 | --- | --- |
-| `devbox run clean-ignored` | Preview: lists what would go, in every repository in `addons/` and `external-addons/`. |
-| `devbox run bash scripts/clean-ignored.sh --force` | Deletes what the preview lists. |
-| `devbox run bash scripts/clean-ignored.sh [--force] <folder> ...` | Only these folders. |
+| `devbox run package` | Asks: the repository (a numbered list of those in `addons/` and `external-addons/`), its modules (a numbered list with their versions: numbers, ranges such as `3-5` or names, separated by spaces; Tab completes a name, twice lists the choices; empty for all) and a label for the file name, e.g. a client or project (optional). |
+| `devbox run bash scripts/package-modules.sh <path> ...` | Each path: a module, a file in one, or a repository (all its modules). |
+| `... <repository> --modules <module>,<module>` | Only these modules of the repository. |
+| `... --label "<label>"` | A label in front of the file name, e.g. a client or project. |
+| `... --ref <ref>` | From a tag, branch or commit instead of the last commit (`HEAD`). |
 
-- It only cleans inside an addon folder, and only one of these: a clone or a submodule (the whole repository, with that repository's own ignore rules), or a subtree in `addons/` (only within its own folder).
-- It never cleans the workspace itself: `.venv`, `odoo.conf`, `odoo-data`, `external-addons/` and the rest stay. That's why it doesn't simply run `git clean -X` in the workspace root, where those are ignored and would be deleted.
-- A folder that is neither, such as a module copied by hand into `external-addons/` without git, is skipped with a message: git would otherwise apply the workspace's rules, which ignore `external-addons/` as a whole, and delete the copy.
-- Read the preview before deleting: an ignore rule can cover more than you expect (a global `*.pot` rule, for instance, also matches translation templates).
+- One zip with every module as a folder at the top, as Odoo installs it: `dist/[<label>-]<module>-<version>-<yyyymmdd-hhmm>.zip` (git-ignored), e.g. `acme-ltd-formio-19.0.6.0-20261217-1458.zip` for formio and formio_ai with the label "Acme Ltd". The output lists every module in it with its version.
+  - The name follows the first module (the first in `--modules`): its manifest version at that commit, with the workspace's Odoo series in front when it lacks one (`6.0` becomes `19.0.6.0`), as Odoo shows it.
+  - The date and time are the commit's, not the moment of packaging: the same commit always gives the same name, and two packages of one version (a fix without a version bump) are told apart.
+  - The label loses its accents and is lowercased, with hyphens between its words.
+- A file that is committed but must not be delivered (an internal note, a design source) can be left out: mark it `export-ignore` in a `.gitattributes` file in the module's folder, e.g. the line `doc/internal.md export-ignore`. It stays committed and in git as before; only the package leaves it out.
+- A module with uncommitted changes is still packaged, from the commit, with a warning: commit first if those changes belong in the package.
+- A repository's modules marked `'installable': False` are skipped; name such a module (its path, or in `--modules`) to package it anyway.
+- A path or module name that can't be found (a typo) stops it: nothing is packaged, so a package never goes out with a module missing.
+- Only modules in a git repository can be packaged: a clone, a submodule or a subtree in `addons/`.
 
 ## Usage — CLI (devbox shell)
 
