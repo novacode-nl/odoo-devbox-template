@@ -1,5 +1,25 @@
 {
   "version": "0.2.0",
+  "inputs": [
+    {
+        // The project to run: "client1" runs with odoo.conf_client1, and "Unittests Odoo"
+        // uses the database "client1_test". VS Code can't list the files by itself (not
+        // without an extension), so add one entry per config in this checkout, e.g.:
+        //   "options": ["demo", "client1", "client2"],
+        // Client configs can hold passwords: .gitignore keeps odoo.conf* out of git
+        // (only odoo.conf.example and odoo.conf_demo are tracked).
+        "id": "odooProject",
+        "type": "pickString",
+        "description": "Odoo project (runs with odoo.conf_<project>)",
+        "options": ["demo"],
+        "default": "demo"
+    },
+    {
+        "id": "odooTestModule",
+        "type": "promptString",
+        "description": "Module(s) to test, comma-separated"
+    }
+  ],
   "configurations": [
     {
         "name": "Start Odoo",
@@ -7,7 +27,7 @@
         "request": "launch",
         "program": "${workspaceFolder}/odoo/odoo-bin",
         "args": [
-            "-c", "${workspaceFolder}/odoo.conf",
+            "-c", "${workspaceFolder}/odoo.conf_${input:odooProject}",
             "--dev", "xml,qweb,werkzeug"
         ],
         "console": "integratedTerminal",
@@ -31,10 +51,12 @@
         "request": "launch",
         "program": "${workspaceFolder}/odoo/odoo-bin",
         "args": [
-            "-c", "${workspaceFolder}/odoo.conf",
-            "-d", "test",
-            // Replace "your_module" with the addon module(s) you want to test:
-            "-u", "your_module",
+            "-c", "${workspaceFolder}/odoo.conf_${input:odooProject}",
+            // A separate database, so tests don't touch the project's own data:
+            "-d", "${input:odooProject}_test",
+            // -i installs the module(s) that are new in this database, -u updates the others:
+            "-i", "${input:odooTestModule}",
+            "-u", "${input:odooTestModule}",
             "--test-enable",
             "--stop-after-init"
         ],

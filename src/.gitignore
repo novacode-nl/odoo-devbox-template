@@ -9,9 +9,12 @@ external-addons/*
 enterprise
 odoo
 odoo-data
-# Local Odoo config (one per client: odoo.conf, odoo.conf_<client>); the example stays tracked
+# Local Odoo config (one per client: odoo.conf, odoo.conf_<client>); the example and
+# the demo config stay tracked (.jinja: the demo config's source in the template repo)
 odoo.conf*
 !odoo.conf.example
+!odoo.conf_demo
+!odoo.conf_demo.jinja
 # Generated Odoo Language Server config (scripts/write-odools-toml.sh)
 odools.toml
 

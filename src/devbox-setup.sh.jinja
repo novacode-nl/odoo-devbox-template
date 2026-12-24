@@ -37,8 +37,8 @@ fi
 
 # --- odoo.conf cascade ---
 # If devbox.d/odoo.conf exists, expose it at the workspace root as `odoo.conf`
-# (via symlink) so all consumers — devbox scripts, .vscode/launch.json,
-# install-addons-deps.sh — read from the same path. The devbox.d/ copy "leads":
+# (via symlink) so all devbox scripts read from the same path
+# (.vscode/launch.json runs with odoo.conf_<project>). The devbox.d/ copy "leads":
 # it's the source of truth for environment-specific overrides (e.g. an uncommitted
 # developer config). A real (non-symlink) `odoo.conf` at the root is left alone.
 DEVBOX_D_CONF="${WORKSPACE}/devbox.d/odoo.conf"

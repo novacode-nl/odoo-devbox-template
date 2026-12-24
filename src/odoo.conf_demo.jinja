@@ -1,0 +1,16 @@
+[options]
+; Config of the "demo" project in .vscode/launch.json. This file is tracked in git:
+; keep passwords out of it. For your own project, copy it to odoo.conf_<project>
+; (git-ignored) and add <project> to the options in .vscode/launch.json.
+; See odoo.conf.example for more options.
+addons_path = odoo/addons
+data_dir = ./odoo-data
+http_interface = 127.0.0.1
+http_port = 8069
+; PostgreSQL Unix socket dir: /tmp/<project-dir-basename>. Change it if this
+; checkout's directory has another name.
+db_host = /tmp/{{ project_name }}
+db_user = odoo
+server_wide_modules = base,web
+list_db = True
+workers = 0

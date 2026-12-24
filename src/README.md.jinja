@@ -31,7 +31,7 @@ Required once per checkout, before either the VS Code or CLI workflow below.
 The root `odoo.conf` is in [.gitignore](.gitignore) — it's never committed, whether it's a regular file you created (e.g. `cp odoo.conf.example odoo.conf`) or a symlink to `devbox.d/odoo.conf` that `devbox run setup` created for you.\
 Use the `devbox.d/odoo.conf` option below if you want the config tracked in git (shared per-project).
 
-All consumers (devbox scripts, `.vscode/launch.json`, `scripts/install-addons-deps.sh`) read from `<workspace>/odoo.conf`.\
+The devbox scripts (`start-odoo`, `test-odoo`, `odools`, `collect-deps`) read from `<workspace>/odoo.conf`; VS Code's Run and Debug uses [one config per project ↓](#one-config-per-project-vs-code).\
 The active `odoo.conf` file is resolved by `devbox run setup` in this order:
 
 1. **`<workspace>/devbox.d/odoo.conf`** (the per-project config) — intended to be Git committed so the whole team shares the same `addons_path`, `http_port`, etc.\
@@ -45,6 +45,17 @@ Notes:
 - A stale symlink (target gone) is cleaned up automatically by `devbox run setup`.
 
 Edit `addons_path`, `http_port`, etc. as needed (see [odoo.conf ↓](#odooconf) for property docs).
+
+#### One config per project (VS Code)
+
+The launch configs in [.vscode/launch.json](.vscode/launch.json) ask which project to run, and use `<workspace>/odoo.conf_<project>`. [odoo.conf_demo](odoo.conf_demo) is included and tracked in git, so keep passwords out of it. If this checkout's directory isn't named `{{ project_name }}`, update its [`db_host` ↓](#db_host).
+
+To add a project, e.g. `client1`:
+
+1. Create its config (git-ignored): `cp odoo.conf_demo odoo.conf_client1`. To use an existing `odoo.conf` instead: `ln -s odoo.conf odoo.conf_client1`.
+2. Add `"client1"` to the `options` of `odooProject` in `.vscode/launch.json`.
+
+The devbox scripts don't follow the project you pick in VS Code: they always read `odoo.conf`.
 
 ### 3. Provide the Odoo source{% if use_enterprise %} (and optionally Enterprise){% endif %}:
 
@@ -171,7 +182,7 @@ Recommended extensions (surfaced as workspace recommendations on open):
 - `Start Services` — runs `devbox services up` (PostgreSQL and any other services via process-compose). Depends on the setup task above.
 
 ### 3. Start Odoo via Run and Debug (`F5`):
-Use the `Start Odoo` launch config in [.vscode/launch.json](.vscode/launch.json) — it runs `odoo/odoo-bin` with `odoo.conf` using `.venv/bin/python` as the interpreter, and supports breakpoints. A second config, `Unittests Odoo`, runs the test suite with `--test-enable --stop-after-init`.
+Use the `Start Odoo` launch config in [.vscode/launch.json](.vscode/launch.json) — it asks for the project, runs `odoo/odoo-bin` with `odoo.conf_<project>` (see [One config per project ↑](#one-config-per-project-vs-code)) using `.venv/bin/python` as the interpreter, and supports breakpoints. A second config, `Unittests Odoo`, also asks for the module(s) to test, installs or updates them in the separate database `<project>_test`, and runs their tests with `--test-enable --stop-after-init`.
 
 ### VS Code tasks reference
 
