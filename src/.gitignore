@@ -89,8 +89,12 @@ coverage.xml
 
 # Visual Studio cache/options directory
 .vs/
+# (!/.vscode/ first: undoes a ".vscode" in the user's global gitignore)
+!/.vscode/
 /.vscode/*
 !/.vscode/launch.json
+!/.vscode/launch.json.example
+!/.vscode/launch.json.example.jinja
 !/.vscode/tasks.json
 
 # OSX Files

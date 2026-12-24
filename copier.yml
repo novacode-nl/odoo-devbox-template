@@ -44,6 +44,12 @@ _exclude:
   # scripts/render-readme.sh.
   - "README-preview.md"
 
+# Written once, then owned by the project: `copier update` leaves an existing
+# .vscode/launch.json alone. The template's version always lands next to it as
+# launch.json.example; scripts/launch-json.sh reports or merges its changes.
+_skip_if_exists:
+  - ".vscode/launch.json"
+
 # Record answers in the generated project so `copier update` works.
 _answers_file: .copier-answers.yml
 
@@ -54,6 +60,14 @@ _message_after_copy: |
     1. cd into the project and `git init` (if not already a repo).
     2. Provide the Odoo source — see "First-time setup" in README.md.
     3. `devbox run setup` (creates the venv, installs Odoo + deps, init PostgreSQL).
+
+_message_after_update: |
+  Review the changes with `git diff`, then commit them.
+
+  .vscode/launch.json is your project's own file, so it was not updated. If the
+  template changed it (see .vscode/launch.json.example):
+    devbox run launch-diff    # report the template changes yours doesn't have
+    devbox run launch-merge   # merge them, keeping your own changes
 
 # --- Questions ---------------------------------------------------------------
 project_name:

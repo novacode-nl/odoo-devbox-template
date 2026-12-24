@@ -13,6 +13,8 @@ ${cyan}{{ project_name }} (Odoo {{ odoo_version }})${reset}
 
 ${yellow}Update from the template:  copier update --skip-answered${reset}
   (keeps your stored answers, asks only new questions; then review and commit the result)
+  ${bold}devbox run launch-diff${reset}         Report template changes missing in your .vscode/launch.json
+  ${bold}devbox run launch-merge${reset}        Merge them into it, keeping your own changes
 
 ${dim}Setup and services${reset}
   ${bold}devbox run setup${reset}               First-time setup (venv, pip deps, PostgreSQL)

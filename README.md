@@ -52,7 +52,9 @@ copier update --skip-answered
 
 This keeps your recorded answers (stored in `.copier-answers.yml`), asks only
 questions a newer template version added, and merges template changes; review
-the result and commit it. Plain `copier update` asks every question again,
+the result and commit it. `.vscode/launch.json` belongs to the project and isn't
+updated: `devbox run launch-diff` reports the template changes it is missing and
+`devbox run launch-merge` merges them. Plain `copier update` asks every question again,
 with your recorded answer as the default.
 
 ## Copier questions
