@@ -56,8 +56,8 @@
       "update-submodules": "bash scripts/update-addon-repos.sh submodules",
       "start-odoo": ". .venv/bin/activate && python ./odoo/odoo-bin -c odoo.conf --dev xml,qweb,werkzeug",
       "test-odoo": ". .venv/bin/activate && python ./odoo/odoo-bin -c odoo.conf -d test --test-enable --stop-after-init",
-      "launch-diff": "bash scripts/launch-json.sh",
-      "launch-merge": "bash scripts/launch-json.sh --merge",
+      "vscode-diff": "bash scripts/vscode-json.sh",
+      "vscode-merge": "bash scripts/vscode-json.sh --merge",
       "semgrep": "bash scripts/semgrep.sh",
       "pre-commit-hooks": "bash scripts/pre-commit-hooks.sh",
       "package": "bash scripts/package-modules.sh"

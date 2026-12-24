@@ -50,15 +50,7 @@ Edit `addons_path`, `http_port`, etc. as needed (see [odoo.conf ↓](#odooconf) 
 
 The launch configs in [.vscode/launch.json](.vscode/launch.json) ask which project to run, and use `<workspace>/odoo.conf_<project>`. [odoo.conf_demo](odoo.conf_demo) is included and tracked in git, so keep passwords out of it. If this checkout's directory isn't named `{{ project_name }}`, update its [`db_host` ↓](#db_host).
 
-`launch.json` is yours to change and commit: Copier creates it once, and `copier update` leaves it alone.\
-Updates go to [.vscode/launch.json.example](.vscode/launch.json.example) instead (don't edit that one, but do commit it: its history is what makes merging possible).
-
-After an update:
-
-- `devbox run launch-diff` reports the template changes your `launch.json` doesn't have yet.
-- `devbox run launch-merge` merges them, keeping your own changes. Where both changed the same lines, it leaves conflict markers to resolve. It needs a committed `launch.json`, so you can always go back.
-
-If you skipped merging for several updates, give the commit or tag of your last merge: `bash scripts/launch-json.sh --merge <ref>`.
+`launch.json` is yours to change and commit, see [Your launch.json and tasks.json ↓](#your-launchjson-and-tasksjson).
 
 To add a project, e.g. `client1`:
 
@@ -193,6 +185,18 @@ Recommended extensions (surfaced as workspace recommendations on open):
 
 ### 3. Start Odoo via Run and Debug (`F5`):
 Use the `Start Odoo` launch config in [.vscode/launch.json](.vscode/launch.json) — it asks for the project, runs `odoo/odoo-bin` with `odoo.conf_<project>` (see [One config per project ↑](#one-config-per-project-vs-code)) using `.venv/bin/python` as the interpreter, and supports breakpoints. A second config, `Unittests Odoo`, also asks for the module(s) to test, installs or updates them in the separate database `<project>_test`, and runs their tests with `--test-enable --stop-after-init`.
+
+### Your launch.json and tasks.json
+
+`.vscode/launch.json` and `.vscode/tasks.json` are yours to change and commit: Copier creates them once, and `copier update` leaves them alone.\
+Updates go to `launch.json.example` and `tasks.json.example` next to them. Don't edit those, but do commit them: their history is what makes merging possible.
+
+After an update:
+
+- `devbox run vscode-diff` reports the template changes your files don't have yet.
+- `devbox run vscode-merge` merges them, keeping your own changes. Where both changed the same lines, it leaves conflict markers to resolve. It only merges into committed files, so you can always go back.
+
+If you skipped merging for several updates, give the commit or tag of your last merge: `bash scripts/vscode-json.sh --merge <ref>`.
 
 ### VS Code tasks reference
 

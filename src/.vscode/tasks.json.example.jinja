@@ -1,0 +1,4 @@
+{#- Renders src/.vscode/tasks.json (the source to edit) as tasks.json.example, which
+    follows every update. The project's own tasks.json is only written when it doesn't
+    exist (see _skip_if_exists in copier.yml). -#}
+{%- include "src/.vscode/tasks.json" -%}

@@ -96,6 +96,8 @@ coverage.xml
 !/.vscode/launch.json.example
 !/.vscode/launch.json.example.jinja
 !/.vscode/tasks.json
+!/.vscode/tasks.json.example
+!/.vscode/tasks.json.example.jinja
 
 # OSX Files
 .DS_Store
