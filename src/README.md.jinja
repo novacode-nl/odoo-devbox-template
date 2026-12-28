@@ -98,7 +98,7 @@ Either way, add the module path(s) to `addons_path` in `odoo.conf`. Their Python
 
 #### Git subtrees and submodules
 
-Addons under `addons/` can be administered as **git subtrees** or as **git submodules**. Both are registered in the top-level [addons.json](addons.json), each entry with a `prefix`, a `url` and a `branch`:
+Addons under `addons/` can be administered as **git subtrees** or as **git submodules**. Both are registered in the top-level [addons.json](addons.json), each entry with a `prefix`, a `url` and a `branch`, and for a submodule also `pinned`:
 
 ```json
 {
@@ -106,7 +106,7 @@ Addons under `addons/` can be administered as **git subtrees** or as **git submo
     { "prefix": "addons/queue", "url": "git@github.com:OCA/queue.git", "branch": "{{ odoo_version }}" }
   ],
   "submodules": [
-    { "prefix": "addons/server-tools", "url": "git@github.com:OCA/server-tools.git", "branch": "{{ odoo_version }}" }
+    { "prefix": "addons/server-tools", "url": "git@github.com:OCA/server-tools.git", "branch": "{{ odoo_version }}", "pinned": false }
   ]
 }
 ```
@@ -117,9 +117,9 @@ Addons under `addons/` can be administered as **git subtrees** or as **git submo
 devbox run update-addon-repos
 ```
 
-Or one kind at a time: `devbox run update-subtrees`, `devbox run update-submodules`. All three run [scripts/update-addon-repos.sh](scripts/update-addon-repos.sh), which you can also call directly, and each has a VS Code task (**Update Addon Repos (subtrees + submodules)**, **Update Subtrees**, **Update Submodules**).
+Or one kind at a time: `devbox run update-subtrees`, `devbox run update-submodules`, `devbox run update-clones`. They all run [scripts/update-addon-repos.sh](scripts/update-addon-repos.sh), which you can also call directly. The first three also have a VS Code task (**Update Addon Repos (subtrees + submodules)**, which updates the clones too, **Update Subtrees** and **Update Submodules**).
 
-The same command onboards a newly registered repo and updates the ones already there, so **to add an addon repo, just add an entry to `addons.json`** and re-run; no script edits needed. A `prefix` belongs in one of the two lists — listed in both, the script refuses to run.
+The same command onboards a newly registered repo and updates the ones already there, so **to add an addon repo, just add an entry to `addons.json`** and re-run; no script edits needed. A `prefix` belongs in one list only — if it is in more than one, the script refuses to run.
 
 **Which to pick:**
 
@@ -127,11 +127,45 @@ The same command onboards a newly registered repo and updates the ones already t
 | --- | --- | --- |
 | In this repo | the addon's files, in your own history | a pointer (commit) plus an entry in `.gitmodules` |
 | After cloning | nothing to do | `devbox run update-submodules` (or `git submodule update --init`) to fill the directories |
-| Upstream changes | `git subtree pull --squash` | the pointer moves to the branch tip |
+| Upstream changes | `git subtree pull --squash` | the pointer moves to the branch tip (`"pinned": false`) |
 | Commits | made for you (the tree must be clean first) | **staged, not committed**: the script prints what to commit |
 | Local edits | commit them here like any other file | commit them in the addon's own repo, then move the pointer |
 
 Subtrees keep everything in one clone, at the price of carrying the files; submodules keep the repos apart, at the price of an extra step after cloning. `devbox run setup` runs `git submodule update --init --recursive` for you, so a fresh clone is filled in on first setup. Changing the `branch` in `addons.json` is enough for both: for a submodule the script records it (`git submodule set-branch`) and follows it from then on.
+
+**Pinned commit or branch tip:** every submodule that is checked out must set `pinned`; if it is missing or not `true`/`false`, the script stops before updating anything.
+
+- `"pinned": true` checks out the commit recorded in the parent repo (you don't put a hash in `addons.json`). `branch` is then only needed to add a new submodule.
+- `"pinned": false` moves to the tip of `branch`.
+
+**Submodules of an external repo:** a submodule's `prefix` may also point into another repo's clone, such as a client repo in `external-addons/`:
+
+```json
+{
+  "prefix": "external-addons/<client>/<repo>",
+  "url": "git@github.com:<org>/<repo>.git",
+  "branch": "{{ odoo_version }}",
+  "pinned": true
+}
+```
+
+It is then updated in that repo, which must be cloned already and list the submodule in its own `.gitmodules`; otherwise the entry is skipped. With `"pinned": false`, a moved pointer shows up as a change in that repo, to commit (or not) there. The script never edits that repo's `.gitmodules`: a different `branch` in `addons.json` applies to the checkout only.
+
+**Clones:** a repo in `external-addons/` can be registered in a third list, `clones`. This repo ignores it, so updating it never shows up as a change here:
+
+```json
+"clones": [
+  { "prefix": "external-addons/<repo>", "url": "git@github.com:<org>/<repo>.git", "branch": "{{ odoo_version }}" }
+]
+```
+
+`devbox run update-clones` clones it when it is missing. After that it fast-forwards the clone when it is on `branch`; on any other branch it only fetches, so a feature branch you are working on is left alone.
+
+**Submodules you don't want checked out:** set `"checkout": false` on a submodule (the default is `true`), e.g. for the submodules of a client repo when you use one shared clone instead. `devbox run update-submodules` and `devbox run update-addon-repos` then empty its folder and remove its download from `.git/modules`; the repo around it stays clean. A submodule with modified or untracked files, unpushed commits, stashes, or another commit than the pinned one checked out is not cleared. Git-ignored files in it are removed. Setting it back to `true` downloads it again.
+
+**Stopping updates of a subtree or clone:** remove its entry; the files stay where they are.
+
+**Notes:** JSON has no comments. Add a `"$comment"` to an entry instead: the script ignores it.
 
 > `addons.json` comes from the template, so `copier update` may offer changes to its `$comment` — your entries are kept. `.gitmodules` is your project's own file and the template never touches it.
 

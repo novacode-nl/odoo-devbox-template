@@ -65,7 +65,7 @@ fi
 # nothing by itself. No-op when the project uses no submodules.
 if [ -f "${WORKSPACE}/.gitmodules" ]; then
   echo "Checking out addon submodules..."
-  git -C "${WORKSPACE}" submodule update --init --recursive
+  git -C "${WORKSPACE}" submodule update --progress --init --recursive
 fi
 
 # --- Python virtualenv ---
